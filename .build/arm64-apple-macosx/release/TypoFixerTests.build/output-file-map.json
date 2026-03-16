@@ -1,0 +1,12 @@
+{
+  "": {
+    "dependencies": "/Users/Taery/kor-en-mis/.build/arm64-apple-macosx/release/TypoFixerTests.build/TypoFixerTests.d",
+    "object": "/Users/Taery/kor-en-mis/.build/arm64-apple-macosx/release/TypoFixerTests.build/TypoFixerTests.o",
+    "swift-dependencies": "/Users/Taery/kor-en-mis/.build/arm64-apple-macosx/release/TypoFixerTests.build/master.swiftdeps"
+  },
+  "/Users/Taery/kor-en-mis/Tests/TypoFixerTests/TypoFixerTests.swift": {
+    "object": "/Users/Taery/kor-en-mis/.build/arm64-apple-macosx/release/TypoFixerTests.build/TypoFixerTests.swift.o",
+    "swiftmodule": "/Users/Taery/kor-en-mis/.build/arm64-apple-macosx/release/TypoFixerTests.build/TypoFixerTests~partial.swiftmodule",
+    "swift-dependencies": "/Users/Taery/kor-en-mis/.build/arm64-apple-macosx/release/TypoFixerTests.build/TypoFixerTests.swiftdeps"
+  }
+}

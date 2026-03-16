@@ -1,0 +1,32 @@
+import XCTest
+@testable import TypoFixer
+
+final class TypoFixerTests: XCTestCase {
+    
+    func testKorToEng() {
+        XCTAssertEqual(Converter.korToEng("가나다"), "rkskek")
+        XCTAssertEqual(Converter.korToEng("한글"), "gksrmf")
+        XCTAssertEqual(Converter.korToEng("테스트"), "xptmxm")
+        XCTAssertEqual(Converter.korToEng("맥북"), "aorqnr")
+        XCTAssertEqual(Converter.korToEng("ㄲ"), "R")
+        XCTAssertEqual(Converter.korToEng("닭"), "ekfr")
+        XCTAssertEqual(Converter.korToEng("안녕하세요!!"), "dkssudgktpdy!!")
+    }
+    
+    func testEngToKor() {
+        XCTAssertEqual(Converter.engToKor("rkskek"), "가나다")
+        XCTAssertEqual(Converter.engToKor("gksrmf"), "한글")
+        XCTAssertEqual(Converter.engToKor("xptmxm"), "테스트")
+        XCTAssertEqual(Converter.engToKor("aorqnr"), "맥북")
+        XCTAssertEqual(Converter.engToKor("R"), "ㄲ")
+        XCTAssertEqual(Converter.engToKor("ekfr"), "닭")
+        XCTAssertEqual(Converter.engToKor("dkssudgktpdy!!"), "안녕하세요!!")
+        XCTAssertEqual(Converter.engToKor("hello"), "ㅗ디ㅣㅐ")
+        XCTAssertEqual(Converter.engToKor("world"), "ㅈㅐ깅")
+    }
+    
+    func testConvertHeuristic() {
+        XCTAssertEqual(Converter.convert("rkskek"), "가나다")
+        XCTAssertEqual(Converter.convert("가나다"), "rkskek")
+    }
+}

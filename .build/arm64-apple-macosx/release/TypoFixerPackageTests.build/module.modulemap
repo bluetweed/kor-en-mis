@@ -1,0 +1,4 @@
+module TypoFixerPackageTests {
+    header "/Users/Taery/kor-en-mis/.build/arm64-apple-macosx/release/TypoFixerPackageTests.build/TypoFixerPackageTests-Swift.h"
+    requires objc
+}
