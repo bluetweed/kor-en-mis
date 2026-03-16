@@ -1,9 +1,0 @@
-version: "Apple Swift version 6.1.2 (swiftlang-6.1.2.1.2 clang-1700.0.13.5)"
-options: "942f445479559a4016c5cb1bc1f3e747ab7ee4c1d7e9ec7dc5687c548f934d82"
-build_start_time: [1773639128, 975969000]
-build_end_time: [1773639130, 710123000]
-inputs:
-  "/Users/Taery/kor-en-mis/Sources/TypoFixer/App.swift": [1773638233, 734506763]
-  "/Users/Taery/kor-en-mis/Sources/TypoFixer/Converter.swift": [1773639045, 644007030]
-  "/Users/Taery/kor-en-mis/Sources/TypoFixer/KeyboardMonitor.swift": [1773638218, 969222190]
-  "/Users/Taery/kor-en-mis/Sources/TypoFixer/MacroAction.swift": [1773638189, 369656268]
