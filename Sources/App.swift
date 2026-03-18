@@ -6,14 +6,14 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     let monitor = KeyboardMonitor()
     
     func applicationDidFinishLaunching(_ aNotification: Notification) {
-        // Create Status Bar Item
+        // 상태 표시줄 항목 생성
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         
         if let button = statusItem.button {
-            button.title = "T" // Simple text title, alternatively use button.image = NSImage(...)
+            button.title = "T" // 간단한 텍스트 제목 (대안: button.image = NSImage(...) 사용 가능)
         }
         
-        // Setup menu
+        // 메뉴 설정
         let menu = NSMenu()
         menu.addItem(withTitle: "Typo Fixer (Cmd x2)", action: nil, keyEquivalent: "")
         menu.addItem(NSMenuItem.separator())
@@ -21,10 +21,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         
         statusItem.menu = menu
         
-        // Check Accessibility Permissions
+        // 접근성 권한 확인
         checkAccessibility()
         
-        // Start monitoring keyboard
+        // 키보드 모니터링 시작
         monitor.start()
         print("TypoFixer started.")
     }
@@ -48,7 +48,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 }
 
-// App Entry Point
+// 앱 진입점
 @main
 struct TypoFixerApp {
     static func main() {
@@ -56,7 +56,7 @@ struct TypoFixerApp {
         let delegate = AppDelegate()
         app.delegate = delegate
         
-        // Run as a background app (UIElement), preventing dock icon
+        // 백그라운드 앱(UIElement)으로 실행하여 Dock 아이콘 скры기
         app.setActivationPolicy(.accessory)
         
         app.run()

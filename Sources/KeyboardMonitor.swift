@@ -6,16 +6,16 @@ public class KeyboardMonitor {
     private var tapEventPort: CFMachPort?
     private var runLoopSource: CFRunLoopSource?
     
-    // State Tracking
+    // 상태 추적
     private var lastCommandTapTime: TimeInterval = 0
     private var commandTapCount: Int = 0
     
-    // Constants
+    // 상수
     private let doubleTapThreshold: TimeInterval = 0.5
-    private let commandKeyCode: UInt16 = 55 // Left Command (Right command is 54)
+    private let commandKeyCode: UInt16 = 55 // 왼쪽 Command 키 (오른쪽 Command는 54)
     private let commandKeyCodeRight: UInt16 = 54
     
-    // Event callback
+    // 이벤트 콜백
     private let eventCallback: CGEventTapCallBack = { (proxy, type, event, refcon) -> Unmanaged<CGEvent>? in
         guard type == .flagsChanged else { return Unmanaged.passRetained(event) }
         
@@ -62,21 +62,21 @@ public class KeyboardMonitor {
         let keyCode = UInt16(event.getIntegerValueField(.keyboardEventKeycode))
         let flags = event.flags
         
-        // We only care about Command key presses
+        // Command 키 눌림 이벤트만 감지합니다
         if keyCode == commandKeyCode || keyCode == commandKeyCodeRight {
             let isCommandPressed = flags.contains(.maskCommand)
             
-            // We listen to KeyDown equivalent of flags (when the modifier is pressed)
+            // 수식어가 눌려 있는 플래그(Key Down에 해당하는 상태)를 감지합니다
             if isCommandPressed {
                 let currentTime = Date().timeIntervalSince1970
                 
                 if currentTime - lastCommandTapTime < doubleTapThreshold {
                     commandTapCount += 1
                     
-                    // Prevent this from triggering endlessly on holding command. Only trigger on specific repeated taps.
-                    // But modifier keys don't repeat like normal keys, they trigger once purely on state change.
+                    // Command 키를 누르고 있는 동안 무한 트리거되는 것을 방지합니다. 특정 반복 탭 시에만 트리거되게 합니다.
+                    // (수식어 키는 일반 키처럼 반복 입력되지 않고 오직 상태 변화에만 반응합니다.)
                     
-                    // Trigger macro
+                    // 매크로 실행
                     triggerMacro()
                     
                 } else {
@@ -86,27 +86,27 @@ public class KeyboardMonitor {
                 lastCommandTapTime = currentTime
             }
         } else {
-            // Reset if any other modifier is pressed to prevent accidental triggers (e.g. Cmd+C)
-            // Note: This only resets when OTHER modifiers change state.
-            // Actual normal keys (letters) do not trigger `.flagsChanged`, so tying `Cmd+C` prevention requires tracking actual keystrokes elsewhere.
-            // But usually, Cmd+C means Cmd is held down, so the "double tap" timing is missed anyway if typed slowly.
+            // 실수로 켜지는 것을 막기 위해 다른 수식어 키가 눌리면 리셋합니다 (예: Cmd+C)
+            // 참고: 이것은 다른 '수식어' 키의 상태가 변할 때만 리셋됩니다.
+            // 일반 키(알파벳 등)는 `.flagsChanged` 이벤트를 발생시키지 않으므로 여기서 `Cmd+C` 등을 완전히 막으려면 실제 키보드 입력 이벤트를 함께 추적해야 합니다.
+            // 그러나 보통 Cmd+C는 Cmd를 길게 누르고 있는 것이므로 탭 속도가 느려져 '더블 탭' 판정에서 제외됩니다.
             commandTapCount = 0
         }
     }
     
     private func triggerMacro() {
-        // Here we define the logic for:
-        // 2 taps -> 1 word
-        // 3 taps -> 2 words
-        // 4 taps -> 3 words
-        // We can cap it at 3 words max.
+        // 여기서 처리할 로직:
+        // 2번 탭 -> 1 단어
+        // 3번 탭 -> 2 단어
+        // 4번 탭 -> 3 단어
+        // 최대 3단어까지만 허용토록 설정합니다.
         
         let wordsToSelect = min(commandTapCount - 1, 3)
         
         if wordsToSelect > 0 {
             print("Triggering conversion for \(wordsToSelect) word(s) backwards.")
             
-            // Execute the action asynchronously so we don't block the CGEventTap
+            // CGEventTap을 블로킹하지 않도록 비동기적으로 동작을 실행합니다
             DispatchQueue.global(qos: .userInitiated).async {
                 MacroAction.executeConversion(wordCount: wordsToSelect)
             }

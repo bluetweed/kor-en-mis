@@ -13,11 +13,13 @@ let package = Package(
     targets: [
         .executableTarget(
             name: "TypoFixer",
-            dependencies: []
+            dependencies: [],
+            path: "Sources"
         ),
         .testTarget(
             name: "TypoFixerTests",
-            dependencies: ["TypoFixer"]
+            dependencies: ["TypoFixer"],
+            path: "Tests"
         )
     ]
 )

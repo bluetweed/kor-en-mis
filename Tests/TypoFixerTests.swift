@@ -22,11 +22,16 @@ final class TypoFixerTests: XCTestCase {
         XCTAssertEqual(Converter.engToKor("ekfr"), "닭")
         XCTAssertEqual(Converter.engToKor("dkssudgktpdy!!"), "안녕하세요!!")
         XCTAssertEqual(Converter.engToKor("hello"), "ㅗ디ㅣㅐ")
-        XCTAssertEqual(Converter.engToKor("world"), "ㅈㅐ깅")
+        XCTAssertEqual(Converter.engToKor("world"), "재깅")
     }
     
     func testConvertHeuristic() {
-        XCTAssertEqual(Converter.convert("rkskek"), "가나다")
-        XCTAssertEqual(Converter.convert("가나다"), "rkskek")
+        let (res1, lang1) = Converter.convert("rkskek")
+        XCTAssertEqual(res1, "가나다")
+        XCTAssertEqual(lang1, .korean)
+        
+        let (res2, lang2) = Converter.convert("가나다")
+        XCTAssertEqual(res2, "rkskek")
+        XCTAssertEqual(lang2, .english)
     }
 }

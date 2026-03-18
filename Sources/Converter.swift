@@ -2,7 +2,7 @@ import Foundation
 
 public struct Converter {
     
-    // MARK: - Constants
+    // MARK: - 상수
     private static let hangulBase: UInt32 = 0xAC00
     private static let hangulEnd: UInt32 = 0xD7A3
     
@@ -14,7 +14,7 @@ public struct Converter {
     private static let jungsung = ["ㅏ", "ㅐ", "ㅑ", "ㅒ", "ㅓ", "ㅔ", "ㅕ", "ㅖ", "ㅗ", "ㅘ", "ㅙ", "ㅚ", "ㅛ", "ㅜ", "ㅝ", "ㅞ", "ㅟ", "ㅠ", "ㅡ", "ㅢ", "ㅣ"]
     private static let jongsung = ["", "ㄱ", "ㄲ", "ㄳ", "ㄴ", "ㄵ", "ㄶ", "ㄷ", "ㄹ", "ㄺ", "ㄻ", "ㄼ", "ㄽ", "ㄾ", "ㄿ", "ㅀ", "ㅁ", "ㅂ", "ㅄ", "ㅅ", "ㅆ", "ㅇ", "ㅈ", "ㅊ", "ㅋ", "ㅌ", "ㅍ", "ㅎ"]
     
-    // Reference mapping: 영타 -> 한타 매핑
+    // 참조 매핑: 영타 -> 한타 매핑
     private static let engToHan: [Character: String] = [
         "q": "ㅂ", "w": "ㅈ", "e": "ㄷ", "r": "ㄱ", "t": "ㅅ", "y": "ㅛ", "u": "ㅕ", "i": "ㅑ", "o": "ㅐ", "p": "ㅔ",
         "a": "ㅁ", "s": "ㄴ", "d": "ㅇ", "f": "ㄹ", "g": "ㅎ", "h": "ㅗ", "j": "ㅓ", "k": "ㅏ", "l": "ㅣ",
@@ -22,20 +22,20 @@ public struct Converter {
         "Q": "ㅃ", "W": "ㅉ", "E": "ㄸ", "R": "ㄲ", "T": "ㅆ", "O": "ㅒ", "P": "ㅖ"
     ]
     
-    // Reference mapping: 한타 -> 영타 매핑
+    // 참조 매핑: 한타 -> 영타 매핑
     private static let hanToEng: [String: String] = {
         var map = [String: String]()
         for (k, v) in engToHan {
             map[v] = String(k)
         }
-        // Add double consonants that might not be directly in the shift map but formed
+        // 쌍자음 등 직접 키보드 매핑에 없지만 겹쳐서 조합되는 문자를 추가합니다
         map["ㄳ"] = "rt"; map["ㄵ"] = "sw"; map["ㄶ"] = "sg"; map["ㄺ"] = "fr"; map["ㄻ"] = "fa";
         map["ㄼ"] = "fq"; map["ㄽ"] = "ft"; map["ㄾ"] = "fx"; map["ㄿ"] = "fv"; map["ㅀ"] = "fg"; map["ㅄ"] = "qt";
         map["ㅘ"] = "hk"; map["ㅙ"] = "ho"; map["ㅚ"] = "hl"; map["ㅝ"] = "nj"; map["ㅞ"] = "np"; map["ㅟ"] = "nl"; map["ㅢ"] = "ml";
         return map
     }()
     
-    // MARK: - Detect Language
+    // MARK: - 언어 감지
     public static func isEnglishString(_ str: String) -> Bool {
         return str.allSatisfy { char in
             char.isASCII && char.isLetter
@@ -49,10 +49,15 @@ public struct Converter {
         }
     }
     
-    // MARK: - Public Methods
+    // MARK: - 공개 메서드
     
-    public static func convert(_ text: String) -> String {
-        // Simple heuristic: Count English alphabets vs Hangul characters, ignoring punctuation/numbers
+    public enum TargetLanguage {
+        case korean
+        case english
+    }
+
+    public static func convert(_ text: String) -> (String, TargetLanguage) {
+        // 간단한 휴리스틱 기법: 구두점/숫자를 무시하고 영어 알파벳 개수와 한글 글자 수를 계산합니다.
         let asciiCount = text.filter { $0.isASCII && $0.isLetter }.count
         let hangulCount = text.filter {
             guard let s = $0.unicodeScalars.first?.value else { return false }
@@ -61,18 +66,18 @@ public struct Converter {
         
         let hasKoreanKeyboardPunctuation = text.contains { engToHan.keys.contains(Character($0.lowercased())) && $0.isPunctuation == false }
         
-        // If there's primarily English, or if it's mixed with punctuation but has strictly english characters typing korean:
+        // 주로 영어가 쓰였거나, 영어가 구두점과 섞인 내용이지만 그게 한글을 치려던 오타(한타 대응)인 경우:
         if asciiCount > hangulCount {
-            return engToKor(text)
+            return (engToKor(text), .korean)
         } else if hangulCount > asciiCount {
-            return korToEng(text)
+            return (korToEng(text), .english)
         } else {
-            // Tie breaker (e.g. only punctuation like "...", or exact match) -> fallback to english as most common typo is english instead of korean
-            return engToKor(text)
+            // 글자 수가 똑같거나 영어/한글 어느 쪽도 뚜렷하지 않은 경우 (예: "..." 등 문자만 있거나 수가 같을 때) -> 가장 흔한 형태인 영어 기반 오타로 가정하고 한국어로 변환합니다.
+            return (engToKor(text), .korean)
         }
     }
     
-    // MARK: - Korean to English (한영 변환 - typo to english)
+    // MARK: - 한영 변환 (한타로 잘못 친 것을 영한 키보드 입력으로 변환)
     public static func korToEng(_ text: String) -> String {
         var result = ""
         for char in text {
@@ -101,8 +106,8 @@ public struct Converter {
         return result
     }
     
-    // MARK: - English to Korean Automata (영한 변환 - typo to korean)
-    // A simplified state machine for Korean character assembly
+    // MARK: - 영한 변환 (영타로 잘못 친 것을 한국어 입력으로 변환)
+    // 한국어 문자 결합을 위한 간단한 상태 머신(오토마타)입니다.
     public static func engToKor(_ text: String) -> String {
         var result = ""
         var cho: Int? = nil
@@ -131,7 +136,7 @@ public struct Converter {
         while let current = peek {
             peek = iter.next()
             
-            // It's not an English alphabet char, we flush and output it directly
+            // 영어 알파벳 문자가 아닐 경우 병합된 문자를 플러시(출력)하고 해당 문자를 그대로 추가합니다.
             guard current.isLetter, let han = engToHan[current] else {
                 flush()
                 result.append(current)
@@ -146,59 +151,59 @@ public struct Converter {
             
             if isCurrentCon {
                 if cho == nil {
-                    // start of syllable (could be standalone consonant, or cho)
+                    // 음절의 시작 (단독 자음이거나 초성일 수 있음)
                     if jung != nil {
-                        // Vowel existed before this new consonant -> MUST start new syllable 
-                        // as we don't allow jung then independent cho directly without flushing
+                        // 이 새 자음 이전에 모음이 존재했던 경우 -> 강제로 새 음절을 시작해야 합니다.
+                        // (단독 초성을 플러시하지 않고 기존 중성 뒤에 직접 붙이는 것을 허용하지 않음)
                         flush()
                     }
                     cho = chosung.firstIndex(of: han)
                 } else if jung == nil {
-                    // Double consonant as chosung doesn't exist via two key presses unless SHIFT is used.
-                    // If SHIFT is used, it's evaluated as one key.
+                    // 초성의 쌍자음은 Shift 키를 사용하지 않는 한 두 번의 키 입력으로 존재할 수 없습니다.
+                    // Shift 키가 사용된 경우 하나의 키처럼 평가됩니다.
                     flush()
                     cho = chosung.firstIndex(of: han)
                 } else if jong == nil {
-                    // we have cho and jung... check if jong is possible
+                    // 초성과 중성이 있습니다... 종성이 올 수 있는지 확인합니다.
                     if isNextVow {
-                        // next is vowel -> current consonant is cho for next syllable
+                        // 다음 글자가 모음 -> 현재 자음은 다음 음절의 초성이 됩니다.
                         flush()
                         cho = chosung.firstIndex(of: han)
                     } else {
-                        // next is consonant or nil -> current consonant is jong
+                        // 다음 글자가 자음이거나 끝임 -> 현재 자음은 종성이 됩니다.
                         jong = jongsung.firstIndex(of: han)
                         if jong == nil {
-                            // consonant cannot be a jongsung (e.g., ㄸ, ㅉ, ㅃ), push to next syllable cho
+                            // 자음이 종성이 될 수 없는 경우 (예: ㄸ, ㅉ, ㅃ), 다음 음절의 초성으로 넘깁니다.
                             flush()
                             cho = chosung.firstIndex(of: han)
                         }
                     }
                 } else {
-                    // Cho, jung, and jong exist... could this be a double jong? 
-                    // Let's see if we can form double jong
+                    // 초, 중, 종성이 모두 존재합니다... 이것이 이중 종성(겹받침)일까요?
+                    // 이중 종성을 형성할 수 있는지 확인해봅시다.
                     let currentJongStr = jongsung[jong!]
                     if let combinedJong = getDoubleJong(currentJongStr, han) {
                         if isNextVow {
-                            // the second part of double jong goes to next syllable cho
-                            // flush current with first part of double jong
+                            // 이중 종성의 두 번째 부분은 다음 음절의 초성으로 넘어갑니다.
+                            // 현재 글자는 이중 종성의 첫 번째 부분까지만 취합하여 플러시합니다.
                             flush()
                             cho = chosung.firstIndex(of: han)
                         } else {
                             jong = jongsung.firstIndex(of: combinedJong)
                         }
                     } else {
-                        // flush and current becomes cho
+                        // 플러시하고 현재 문자는 초성이 됩니다.
                         flush()
                         cho = chosung.firstIndex(of: han)
                     }
                 }
             } else {
-                // it's a vowel
+                // 모음인 경우
                 if cho == nil {
                     if jung == nil {
                         jung = jungsung.firstIndex(of: han)
                     } else {
-                         // Double vowel without cho? Combine if possible
+                         // 초성이 없는 이중 모음? 가능한 경우 결합합니다.
                          let currentJungStr = jungsung[jung!]
                          if let combined = getDoubleJung(currentJungStr, han) {
                              jung = jungsung.firstIndex(of: combined)
@@ -210,19 +215,19 @@ public struct Converter {
                 } else if jung == nil {
                     jung = jungsung.firstIndex(of: han)
                 } else if jong == nil {
-                    // already have cho and jung... combine jung?
+                    // 이미 초성과 중성이 존재함... 중성을 합칠까요?
                     let currentJungStr = jungsung[jung!]
                     if let combined = getDoubleJung(currentJungStr, han) {
                         jung = jungsung.firstIndex(of: combined)
                     } else {
                         flush()
-                        jung = jungsung.firstIndex(of: han) // vowel alone
+                        jung = jungsung.firstIndex(of: han) // 단일 모음
                     }
                 } else {
-                    // Cho, jung, jong exist, and now a vowel??
-                    // This means the previous jong should actually be the cho of the current character.
+                    // 초, 중, 종성이 존재하는데, 모음이 또 들어왔다??
+                    // 이것은 이전 종성이 실제로 현재 문자의 초성이 되어야 함을 의미합니다.
                     let prevJongStr = jongsung[jong!]
-                    // Try breaking double jong if it was one
+                    // 이중 종성이었다면 분리해봅니다.
                     if let (j1, j2) = splitDoubleJong(prevJongStr) {
                          jong = jongsung.firstIndex(of: j1)
                          flush()
@@ -242,7 +247,7 @@ public struct Converter {
         return result
     }
     
-    // MARK: - Helpers for double Jamo
+    // MARK: - 이중 자모 처리를 위한 헬퍼 메서드
     
     private static func getDoubleJong(_ j1: String, _ j2: String) -> String? {
         let comb = j1 + j2
